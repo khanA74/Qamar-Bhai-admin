@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qamar Bhai - Simple Admin Panel</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* === CLEAN, SIMPLE & BRIGHT THEME === */
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary: #111827; 
+            --primary-light: #e5e7eb;
+            --accent: #2563eb; 
+            --success: #059669;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --text-dark: #000000;
+            --text-muted: #4b5563;
+            --border: #d1d5db;
+            --radius: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Nunito', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg-color); color: var(--text-dark); padding-bottom: 90px; overflow-x: hidden; }
+
+        /* === HEADER === */
+        .app-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 5%; background: var(--card-bg); border-bottom: 2px solid var(--border); position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .greeting p { font-size: 1rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+        .greeting h1 { font-size: 2rem; font-weight: 900; color: var(--primary); }
+        .profile-icon { width: 50px; height: 50px; background: var(--accent); color: white; border-radius: 12px; display: flex; justify-content: center; align-items: center; font-size: 1.5rem; font-weight: 900; }
+
+        /* === MAIN CONTAINER === */
+        .main-container { max-width: 1200px; margin: 0 auto; padding: 20px 5%; }
+        .view-section { display: none; animation: fadeIn 0.4s; }
+        .view-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* === STATS GRID === */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .stat-card { background: var(--card-bg); padding: 20px; border-radius: var(--radius); border: 2px solid var(--border); display: flex; align-items: center; gap: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); cursor: pointer;}
+        .stat-icon { width: 55px; height: 55px; border-radius: 12px; display: flex; justify-content: center; align-items: center; font-size: 1.8rem; }
+        .stat-info h3 { font-size: 2rem; font-weight: 900; line-height: 1; color: var(--text-dark);}
+        .stat-info p { font-size: 1rem; font-weight: 800; color: var(--text-muted); margin-top: 3px; }
+        
+        .c-blue { background: #eff6ff; color: #2563eb; }
+        .c-green { background: #ecfdf5; color: #059669; }
+        .c-red { background: #fef2f2; color: #dc2626; }
+        .c-orange { background: #fffbeb; color: #d97706; }
+
+        /* === PROPERTY CARDS === */
+        .section-title { font-size: 1.8rem; font-weight: 900; margin-bottom: 20px; color: var(--text-dark); border-bottom: 3px solid var(--primary-light); padding-bottom: 10px; }
+        .prop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+        .prop-card { background: var(--card-bg); border-radius: var(--radius); overflow: hidden; border: 2px solid var(--border); box-shadow: 0 4px 8px rgba(0,0,0,0.05); cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; }
+        .prop-card:hover { border-color: var(--accent); }
+        .prop-card img { width: 100%; height: 220px; object-fit: cover; border-bottom: 2px solid var(--border); }
+        .prop-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+        .prop-body h2 { font-size: 1.6rem; font-weight: 900; margin-bottom: 5px; color: var(--text-dark); }
+        .prop-body .price-tag { font-size: 1.5rem; color: var(--success); font-weight: 900; margin-bottom: 10px; }
+        .prop-body p { color: var(--text-muted); font-weight: 800; font-size: 1.1rem; margin-bottom: 15px; }
+        .prop-tags { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; }
+        .tag { background: #f3f4f6; color: var(--text-dark); border: 1px solid #d1d5db; padding: 6px 12px; border-radius: 8px; font-size: 1rem; font-weight: 800; }
+        .prop-footer { display: flex; justify-content: space-between; border-top: 2px dashed var(--border); padding-top: 15px; font-weight: 800; margin-top: auto; font-size: 1.1rem; }
+
+        /* === HORIZONTAL IMAGE GALLERY === */
+        .gallery-scroll { display: flex; overflow-x: auto; gap: 15px; padding-bottom: 15px; margin-bottom: 20px; }
+        .gallery-scroll::-webkit-scrollbar { height: 8px; }
+        .gallery-scroll::-webkit-scrollbar-track { background: var(--primary-light); border-radius: 10px; }
+        .gallery-scroll::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+        .gallery-scroll img { width: 80%; max-width: 400px; height: 300px; object-fit: cover; border-radius: var(--radius); border: 2px solid var(--border); }
+
+        /* === DESKTOP-CENTRIC BOTTOM NAV === */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #ffffff; border-top: 2px solid var(--border); display: flex; justify-content: center; z-index: 1000; }
+        .nav-inner { display: flex; width: 100%; max-width: 800px; justify-content: space-around; padding: 15px 5px; }
+        .nav-item { flex: 1; text-align: center; color: var(--text-muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .nav-item i { font-size: 1.8rem; }
+        .nav-item span { font-size: 0.9rem; font-weight: 900; }
+        .nav-item.active { color: var(--accent); }
+
+        /* === FORMS === */
+        .form-card { background: var(--card-bg); padding: 30px; border-radius: var(--radius); border: 2px solid var(--border); max-width: 800px; margin: 0 auto; }
+        label { display: block; font-weight: 900; margin: 15px 0 8px 0; color: var(--text-dark); font-size: 1.2rem; }
+        input, select { width: 100%; padding: 16px; font-size: 1.2rem; font-weight: 800; border: 2px solid #9ca3af; border-radius: 8px; background: #ffffff; color: #000000; outline: none; transition: 0.2s; }
+        input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #bfdbfe; }
+        
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+
+        .upload-area { border: 3px dashed var(--accent); background: #eff6ff; padding: 40px 20px; text-align: center; border-radius: 12px; cursor: pointer; position: relative; margin-top: 10px; }
+        .upload-area input { position: absolute; inset: 0; opacity: 0; cursor: pointer; height: 100%; width: 100%; }
+        .img-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 15px; }
+        .preview-box { width: 100%; height: 120px; border-radius: 8px; object-fit: cover; border: 2px solid var(--border); }
+
+        /* === BUTTONS === */
+        .btn { padding: 16px 20px; font-size: 1.2rem; font-weight: 900; border: none; border-radius: 8px; cursor: pointer; width: 100%; display: flex; justify-content: center; align-items: center; gap: 10px; }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-warning { background: var(--warning); color: #000; }
+        .btn-outline { background: #ffffff; border: 2px solid var(--text-dark); color: var(--text-dark); }
+        
+        .action-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+
+        .list-card { background: var(--card-bg); border-radius: 12px; padding: 20px; margin-bottom: 15px; border: 2px solid var(--border); }
+        .status-btn { padding: 12px; border-radius: 8px; font-weight: 900; font-size: 1.1rem; border: none; width: 100%; margin-top: 15px; cursor: pointer; }
+        .paid { background: #d1fae5; color: #065f46; border: 2px solid #34d399; }
+        .pending { background: #fee2e2; color: #991b1b; border: 2px solid #f87171; }
+
+        /* === MODALS & LOADERS === */
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; justify-content: center; align-items: center; z-index: 2000; padding: 20px; }
+        .modal-content { background: #ffffff; width: 100%; max-width: 700px; border-radius: 16px; padding: 30px; max-height: 90vh; overflow-y: auto; border: 3px solid var(--border); }
+        
+        #loader { position: fixed; inset: 0; background: #ffffff; z-index: 9999; display: none; flex-direction: column; justify-content: center; align-items: center; }
+        .spinner { width: 70px; height: 70px; border: 8px solid var(--primary-light); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 15px; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        
+        #toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); background: var(--success); color: white; padding: 15px 30px; border-radius: 8px; font-weight: 900; font-size: 1.2rem; transition: 0.4s; z-index: 10000; white-space: nowrap; border: 2px solid #047857; }
+        #toast.show { transform: translateX(-50%) translateY(0); }
+        #toast.error { background: var(--danger); border-color: #b91c1c; }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="app-header">
+        <div class="greeting">
+            <p>Admin Dashboard</p>
+            <h1>Qamar Bhai</h1>
+        </div>
+        <div class="profile-icon"><i class="fas fa-user-shield"></i></div>
+    </header>
+
+    <!-- LOADER & TOAST -->
+    <div id="loader">
+        <div class="spinner"></div>
+        <h2 id="loader-text" style="font-weight:900; font-size: 1.8rem; text-align: center; color: black;">Kripya Wait Karein...</h2>
+    </div>
+    <div id="toast"><i class="fas fa-check-circle"></i> <span id="toast-msg">Success</span></div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div class="main-container">
+
+        <!-- ==============================================
+             1. HOME DASHBOARD
+             ============================================== -->
+        <div id="view-home" class="view-section active">
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon c-blue"><i class="fas fa-city"></i></div>
+                    <div class="stat-info"><h3 id="stat-props">0</h3><p>Total Properties</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon c-green"><i class="fas fa-users"></i></div>
+                    <div class="stat-info"><h3 id="stat-tenants">0</h3><p>Total Tenants</p></div>
+                </div>
+                <div class="stat-card" onclick="switchNav('view-orders', document.getElementById('nav-orders'))">
+                    <div class="stat-icon c-red"><i class="fas fa-money-bill-wave"></i></div>
+                    <div class="stat-info"><h3 id="stat-pending">0</h3><p>Pending Rent</p></div>
+                </div>
+                <div class="stat-card" onclick="switchNav('view-leads', document.getElementById('nav-leads'))">
+                    <div class="stat-icon c-orange"><i class="fas fa-handshake"></i></div>
+                    <div class="stat-info"><h3 id="stat-leads">0</h3><p>Leads</p></div>
+                </div>
+            </div>
+
+            <div class="section-title">Aapki Saari Properties</div>
+            <div class="prop-grid" id="buildings-container">
+                <p style="text-align: center; color: black; padding: 40px; grid-column: 1/-1; font-size: 1.5rem; font-weight: bold;">Loading Properties...</p>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             2. PROPERTY DETAIL VIEW
+             ============================================== -->
+        <div id="view-detail" class="view-section">
+            
+            <div class="action-bar">
+                <button class="btn btn-outline" onclick="switchNav('view-home', document.getElementById('nav-home'))" style="flex:1;">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+                <button class="btn btn-primary" onclick="openEditPropertyModal()" style="flex:1;">
+                    <i class="fas fa-pen"></i> Edit
+                </button>
+                <button class="btn btn-danger" onclick="deleteProperty()" style="flex:1;">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+            </div>
+
+            <div class="gallery-scroll" id="detail-gallery"></div>
+
+            <h1 id="detail-title" style="font-size: 2.5rem; font-weight: 900; margin-bottom: 5px; color: black;">Property Name</h1>
+            <p id="detail-price" style="font-size: 1.8rem; font-weight: 900; color: var(--success); margin-bottom: 10px;">₹ Price</p>
+            <p id="detail-address" style="color: var(--text-dark); font-weight: 800; font-size: 1.3rem; margin-bottom: 20px;"><i class="fas fa-map-marker-alt"></i> Address</p>
+            
+            <div class="prop-tags" id="detail-tags" style="margin-bottom: 30px;"></div>
+
+            <div class="grid-2" style="margin-bottom: 30px;">
+                <button class="btn btn-success" onclick="openModal('modal-tenant')"><i class="fas fa-user-plus"></i> Kirayedar Add Karein</button>
+                <button class="btn btn-warning" onclick="openModal('modal-maintenance')"><i class="fas fa-tools"></i> Kharcha Add Karein</button>
+            </div>
+
+            <div class="section-title">Kirayedar (Tenants) List</div>
+            <div id="detail-tenants-body"></div>
+
+            <div class="section-title" style="margin-top: 40px;">Kharcha (Maintenance) Record</div>
+            <div id="detail-maintenance-body"></div>
+        </div>
+
+        <!-- ==============================================
+             3. TENANTS VIEW
+             ============================================== -->
+        <div id="view-orders" class="view-section">
+            <h1 style="font-size: 2.5rem; font-weight: 900; margin-bottom: 5px; color: black;">Kirayedar & Rent Record</h1>
+            <p style="color: var(--text-dark); font-weight: 800; font-size: 1.2rem; margin-bottom: 30px;">Yahan sabhi logo ka rent status dikhega.</p>
+            
+            <div class="prop-grid" id="all-tenants-body"></div>
+        </div>
+
+        <!-- ==============================================
+             4. USER REQUESTS VIEW
+             ============================================== -->
+        <div id="view-requests" class="view-section">
+            <h1 style="font-size: 2.5rem; font-weight: 900; margin-bottom: 5px; color: black;">User Requests</h1>
+            <p style="color: var(--text-dark); font-weight: 800; font-size: 1.2rem; margin-bottom: 30px;">User Panel se aayi hui Maintenance Requests yahan dikhengi.</p>
+            
+            <div class="prop-grid" id="requests-container">
+                <p style="text-align: center; color: black; padding: 40px; grid-column: 1/-1; font-size: 1.5rem; font-weight: bold;">Loading Requests...</p>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             5. LEADS
+             ============================================== -->
+        <div id="view-leads" class="view-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h1 style="font-size: 2.5rem; font-weight: 900; color: black;">Client Leads</h1>
+                <button class="btn btn-primary" onclick="openModal('modal-lead')" style="width: auto;"><i class="fas fa-plus"></i> New Lead</button>
+            </div>
+            <p style="color: var(--text-dark); font-weight: 800; font-size: 1.2rem; margin-bottom: 30px;">Website aur manual leads ki list.</p>
+            
+            <div class="prop-grid" id="leads-container"></div>
+        </div>
+
+        <!-- ==============================================
+             6. ADD NEW PROPERTY
+             ============================================== -->
+        <div id="view-add-property" class="view-section">
+            <h1 style="font-size: 2.5rem; font-weight: 900; margin-bottom: 25px; text-align: center; color: black;">Nayi Property Add Karein</h1>
+            
+            <form id="form-property" class="form-card">
+                <label>Property Ka Naam (Title)</label>
+                <input type="text" id="prop-title" placeholder="e.g. Al-Karim Plaza ya Flat 101" required>
+
+                <label>Address / Pata</label>
+                <input type="text" id="prop-address" placeholder="Pura address likhein..." required>
+
+                <div class="grid-2">
+                    <div>
+                        <label>Category (Kaisa Makan Hai?)</label>
+                        <select id="prop-category" required>
+                            <option value="All">All / Other</option>
+                            <option value="Apartment">Apartment</option>
+                            <option value="Flat">Flat</option>
+                            <option value="Villa">Villa</option>
+                            <option value="Penthouse">Penthouse</option>
+                            <option value="Mansion">Mansion</option>
+                            <option value="Duplex">Duplex</option>
+                            <option value="Commercial Space">Commercial Space</option>
+                            <option value="Office">Office</option>
+                            <option value="Plot">Plot</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Rent (Kiraye) ya Sell (Bikne) ke liye?</label>
+                        <select id="prop-intent" required>
+                            <option value="Rent">Rent (Kiraye Par)</option>
+                            <option value="Sale">Sale (Bechne Ke Liye)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div>
+                        <label>Price / Rent Amount (₹)</label>
+                        <input type="number" id="prop-price" placeholder="e.g. 15000 ya 5000000" required>
+                    </div>
+                    <div>
+                        <label>Size / Area (Sq Ft)</label>
+                        <input type="number" id="prop-area" placeholder="e.g. 1200">
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div>
+                        <label>Bedrooms (Kamre)</label>
+                        <input type="number" id="prop-beds" value="1" min="0">
+                    </div>
+                    <div>
+                        <label>Bathrooms (Washroom)</label>
+                        <input type="number" id="prop-baths" value="1" min="0">
+                    </div>
+                </div>
+
+                <label>Photos Daalein (Aap ek-ek karke 30 photos tak daal sakte hain)</label>
+                <div class="upload-area">
+                    <i class="fas fa-images" style="font-size: 3rem; color: var(--accent); margin-bottom: 15px;"></i>
+                    <h3 style="color: black; font-weight: 900; font-size: 1.5rem;">Touch Karke Photos Select Karein</h3>
+                    <p style="color: gray; font-weight: bold; margin-top:5px;">Baar-baar click karke aur photo jod (add) sakte hain.</p>
+                    <input type="file" id="prop-images" accept="image/*" multiple>
+                </div>
+                
+                <div style="text-align: right; margin-top: 10px;">
+                    <span style="color: var(--danger); cursor: pointer; font-weight: 900; font-size: 1.1rem; padding: 5px;" onclick="clearPhotos(false)"><i class="fas fa-trash"></i> Saari Photos Hataein</span>
+                </div>
+
+                <div class="img-preview-grid" id="preview-container"></div>
+
+                <button type="submit" class="btn btn-success" style="margin-top: 30px; font-size: 1.5rem; padding: 20px;"><i class="fas fa-cloud-upload-alt"></i> Property Save Karein</button>
+            </form>
+        </div>
+
+    </div>
+
+    <!-- ==========================================
+         BOTTOM NAVIGATION BAR
+         ========================================== -->
+    <div class="bottom-nav">
+        <div class="nav-inner">
+            <div class="nav-item active" id="nav-home" onclick="switchNav('view-home', this)"><i class="fas fa-home"></i><span>Home</span></div>
+            <div class="nav-item" id="nav-orders" onclick="switchNav('view-orders', this)"><i class="fas fa-users"></i><span>Tenants</span></div>
+            <div class="nav-item" id="nav-requests" onclick="switchNav('view-requests', this)"><i class="fas fa-tools"></i><span>Requests</span></div>
+            <div class="nav-item" id="nav-leads" onclick="switchNav('view-leads', this)"><i class="fas fa-handshake"></i><span>Leads</span></div> 
+            <div class="nav-item" id="nav-add" onclick="switchNav('view-add-property', this)"><i class="fas fa-plus-circle"></i><span>Naya</span></div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODALS 
+         ========================================== -->
+         
+    <!-- Edit/Update Property Modal -->
+    <div class="modal" id="modal-edit-property">
+        <div class="modal-content">
+            <h2 style="font-size: 2rem; font-weight: 900; margin-bottom: 20px; border-bottom: 2px solid var(--border); padding-bottom: 10px; color: black;">Property Badlein (Edit)</h2>
+            <form id="form-edit-property">
+                <label>Property Ka Naam</label><input type="text" id="edit-prop-title" required>
+                <label>Address</label><input type="text" id="edit-prop-address" required>
+                
+                <div class="grid-2">
+                    <div>
+                        <label>Category</label>
+                        <select id="edit-prop-category" required>
+                            <option value="All">All / Other</option><option value="Apartment">Apartment</option><option value="Flat">Flat</option><option value="Villa">Villa</option><option value="Penthouse">Penthouse</option><option value="Mansion">Mansion</option><option value="Duplex">Duplex</option><option value="Commercial Space">Commercial Space</option><option value="Office">Office</option><option value="Plot">Plot</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Rent ya Sell?</label>
+                        <select id="edit-prop-intent" required>
+                            <option value="Rent">Rent</option>
+                            <option value="Sale">Sale</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div><label>Price (₹)</label><input type="number" id="edit-prop-price" required></div>
+                    <div><label>Area (Sq Ft)</label><input type="number" id="edit-prop-area"></div>
+                </div>
+
+                <div class="grid-2">
+                    <div><label>Bedrooms</label><input type="number" id="edit-prop-beds" min="0"></div>
+                    <div><label>Bathrooms</label><input type="number" id="edit-prop-baths" min="0"></div>
+                </div>
+
+                <label>Photos Badle? (Nahi badalna toh khali chhod de)</label>
+                <div class="upload-area" style="padding: 20px;">
+                    <h3 style="color: black; font-weight: 900; font-size: 1.2rem;">Nayi Photo Select Karein (Ek se zyada add hoti jayengi)</h3>
+                    <input type="file" id="edit-prop-images" accept="image/*" multiple>
+                </div>
+                
+                <div style="text-align: right; margin-top: 10px;">
+                    <span style="color: var(--danger); cursor: pointer; font-weight: 900; font-size: 1.1rem; padding: 5px;" onclick="clearPhotos(true)"><i class="fas fa-trash"></i> Saari Nayi Photos Hataein</span>
+                </div>
+
+                <div class="img-preview-grid" id="edit-preview-container"></div>
+
+                <div style="display: flex; gap: 15px; margin-top: 30px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('modal-edit-property')" style="flex:1;">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="flex:1;">Update Karein</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- NEW MODAL: Tenant Form with Roll Number -->
+    <div class="modal" id="modal-tenant">
+        <div class="modal-content">
+            <h2 style="font-size: 2rem; font-weight: 900; margin-bottom: 20px; color:black;">Naya Kirayedar</h2>
+            <form id="form-tenant">
+                <label>Roll Number (User Panel Login ID)</label>
+                <input type="text" id="ten-roll" placeholder="e.g. TN101" required>
+                
+                <label>Flat / Room No.</label>
+                <input type="text" id="ten-unit" placeholder="e.g. Flat 101" required>
+                
+                <label>Kirayedar Ka Naam</label>
+                <input type="text" id="ten-name" required>
+                
+                <label>Phone Number</label>
+                <input type="tel" id="ten-phone" required>
+                
+                <div class="grid-2">
+                    <div><label>Kiraya (Rs)</label><input type="number" id="ten-rent" required></div>
+                    <div><label>Tareekh (Due Date)</label><input type="date" id="ten-due" required></div>
+                </div>
+                <div style="display: flex; gap: 15px; margin-top: 30px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('modal-tenant')" style="flex:1;">Cancel</button>
+                    <button type="submit" class="btn btn-success" style="flex:1;">Save Karein</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODIFIED MODAL: Mark Payment Dropdown Flow (MADE UNIQUE WITH ROLL NUMBER) -->
+    <div class="modal" id="modal-mark-paid">
+        <div class="modal-content" style="border-radius: 20px; border: 4px solid var(--accent); box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+            
+            <!-- Unique Header Design for Payment -->
+            <div style="text-align: center; margin-bottom: 20px;">
+                <div style="width: 70px; height: 70px; background: #ecfdf5; color: #059669; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 10px auto;">
+                    <i class="fas fa-hand-holding-usd"></i>
+                </div>
+                <h2 style="font-size: 2.2rem; font-weight: 900; color:black; line-height: 1;">Rent Payment</h2>
+                <p style="color: var(--text-muted); font-weight: 800; margin-top: 5px;">Payment details aur Roll No. update karein</p>
+            </div>
+            
+            <form id="form-mark-paid">
+                <input type="hidden" id="pay-bid">
+                <input type="hidden" id="pay-tid">
+                
+                <!-- Highlighted Roll Number Section -->
+                <div style="background: #eff6ff; padding: 15px; border-radius: 12px; border: 2px dashed #93c5fd; margin-bottom: 20px;">
+                    <label style="margin-top: 0; color: #1e3a8a;"><i class="fas fa-id-badge"></i> Roll Number (User Login ID)</label>
+                    <input type="text" id="pay-roll" placeholder="e.g. TN101 (Yaha likhein)" style="border-color: #93c5fd;" required>
+                    <p style="font-size: 0.9rem; color: #2563eb; font-weight: bold; margin-top: 5px;">*Yehi Roll No. daalne par user history dekh payega.</p>
+                </div>
+                
+                <label><i class="fas fa-rupee-sign"></i> Kitna Paisa Mila? (Amount)</label>
+                <input type="number" id="pay-amount" required>
+                
+                <label><i class="fas fa-calendar-alt"></i> Payment Date</label>
+                <input type="date" id="pay-date" required>
+                
+                <label><i class="fas fa-wallet"></i> Payment Mode (Kaise Diya?)</label>
+                <select id="pay-mode" required>
+                    <option value="Cash">Cash (Nakt)</option>
+                    <option value="UPI">UPI / Google Pay / PhonePe / Paytm</option>
+                    <option value="Bank Transfer">Bank Transfer (NEFT/IMPS)</option>
+                    <option value="Cheque">Cheque</option>
+                    <option value="Credit/Debit Card">Credit/Debit Card</option>
+                </select>
+                
+                <div style="display: flex; gap: 15px; margin-top: 30px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('modal-mark-paid')" style="flex:1; border-radius: 12px; font-size: 1.3rem;">Cancel</button>
+                    <button type="submit" class="btn btn-success" style="flex:1; border-radius: 12px; font-size: 1.3rem;"><i class="fas fa-check-circle"></i> Save Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Maintenance Modal -->
+    <div class="modal" id="modal-maintenance">
+        <div class="modal-content">
+            <h2 style="font-size: 2rem; font-weight: 900; margin-bottom: 20px; color:black;">Kharcha Likhie</h2>
+            <form id="form-maintenance">
+                <label>Kya Kaam Hua?</label><input type="text" id="maint-desc" placeholder="e.g. Plumber ka kaam" required>
+                <label>Kitna Paisa Laga (Rs)?</label><input type="number" id="maint-amount" required>
+                <div style="display: flex; gap: 15px; margin-top: 30px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('modal-maintenance')" style="flex:1;">Cancel</button>
+                    <button type="submit" class="btn btn-warning" style="flex:1;">Save Karein</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lead Modal -->
+    <div class="modal" id="modal-lead">
+        <div class="modal-content">
+            <h2 style="font-size: 2rem; font-weight: 900; margin-bottom: 20px; color:black;">Add Naya Lead</h2>
+            <form id="form-lead">
+                <label>Client Name</label><input type="text" id="lead-name" required>
+                <label>Phone Number</label><input type="tel" id="lead-phone" required>
+                <label>Interested Property</label><input type="text" id="lead-prop" required>
+                <label>Status</label>
+                <select id="lead-status">
+                    <option value="Naya Message">Naya Message</option>
+                    <option value="Baat Ho Gayi">Baat Ho Gayi</option>
+                </select>
+                <div style="display: flex; gap: 15px; margin-top: 30px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('modal-lead')" style="flex:1;">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="flex:1;">Save Lead</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         LOGIC (FIREBASE)
+         ========================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, push, set, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCmt2GZq9SJq3QCxzEdPzBHlU9Cj6yS4-4",
+            authDomain: "askbeylsan.firebaseapp.com",
+            projectId: "askbeylsan",
+            storageBucket: "askbeylsan.firebasestorage.app",
+            messagingSenderId: "998406959911",
+            appId: "1:998406959911:web:7778053335166586362f02"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const CLOUDINARY_URL = "https://api.cloudinary.com/v1_1/dc6jvtewg/image/upload";
+        const UPLOAD_PRESET = "Beylsan";
+
+        window.allBuildings = {};
+        window.currentBuildingId = null;
+
+        const showLoader = (text) => { document.getElementById('loader').style.display = 'flex'; document.getElementById('loader-text').innerText = text; }
+        const hideLoader = () => { document.getElementById('loader').style.display = 'none'; }
+        window.showToast = (msg, isError=false) => {
+            const t = document.getElementById('toast');
+            t.className = isError ? "error show" : "show";
+            document.getElementById('toast-msg').innerText = msg;
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        /* --- PERFECT IMAGE UPLOADER HANDLER --- */
+        let selectedFiles = [];
+        let editSelectedFiles = [];
+
+        window.clearPhotos = (isEdit) => {
+            if(!isEdit) {
+                selectedFiles = [];
+                document.getElementById('preview-container').innerHTML = '';
+            } else {
+                editSelectedFiles = [];
+                document.getElementById('edit-preview-container').innerHTML = '';
+            }
+            showToast("Photos clear ho gayi!");
+        };
+
+        function handleImageSelection(inputId, previewId, isEdit) {
+            document.getElementById(inputId).addEventListener('change', (e) => {
+                let incomingFiles = Array.from(e.target.files);
+                
+                if(!isEdit) {
+                    selectedFiles = selectedFiles.concat(incomingFiles);
+                    if(selectedFiles.length > 30) { showToast("Max 30 photos!", true); selectedFiles = selectedFiles.slice(0, 30); }
+                } else {
+                    editSelectedFiles = editSelectedFiles.concat(incomingFiles);
+                    if(editSelectedFiles.length > 30) { showToast("Max 30 photos!", true); editSelectedFiles = editSelectedFiles.slice(0, 30); }
+                }
+
+                const preview = document.getElementById(previewId);
+                preview.innerHTML = '';
+                
+                let arrayToRender = !isEdit ? selectedFiles : editSelectedFiles;
+
+                arrayToRender.forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = ev => {
+                        const img = document.createElement('img');
+                        img.src = ev.target.result; 
+                        img.className = 'preview-box';
+                        preview.appendChild(img);
+                    }
+                    reader.readAsDataURL(file);
+                });
+                e.target.value = '';
+            });
+        }
+        handleImageSelection('prop-images', 'preview-container', false);
+        handleImageSelection('edit-prop-images', 'edit-preview-container', true);
+
+        async function uploadImagesToCloudinary(filesArray) {
+            let urls = [];
+            for(let i=0; i<filesArray.length; i++){
+                document.getElementById('loader-text').innerText = `Photo Upload ho rahi hai ${i+1}/${filesArray.length}...`;
+                const fd = new FormData(); fd.append('file', filesArray[i]); fd.append('upload_preset', UPLOAD_PRESET);
+                const res = await fetch(CLOUDINARY_URL, {method: 'POST', body: fd});
+                const data = await res.json();
+                urls.push(data.secure_url);
+            }
+            return urls;
+        }
+
+        /* --- ADD PROPERTY --- */
+        document.getElementById('form-property').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if(selectedFiles.length === 0) return showToast("Kam se kam 1 photo select karein!", true);
+            showLoader("Data Save Ho Raha Hai...");
+            try {
+                let urls = await uploadImagesToCloudinary(selectedFiles);
+                document.getElementById('loader-text').innerText = "Live ho raha hai...";
+                await set(push(ref(db, 'qamar_properties')), {
+                    title: document.getElementById('prop-title').value,
+                    address: document.getElementById('prop-address').value,
+                    category: document.getElementById('prop-category').value,
+                    intent: document.getElementById('prop-intent').value,
+                    price: document.getElementById('prop-price').value,
+                    area: document.getElementById('prop-area').value || "N/A",
+                    beds: document.getElementById('prop-beds').value,
+                    baths: document.getElementById('prop-baths').value,
+                    images: urls, timestamp: Date.now()
+                });
+                showToast("Property Live Ho Gayi!"); 
+                document.getElementById('form-property').reset();
+                window.clearPhotos(false);
+                document.getElementById('nav-home').click(); 
+            } catch(err) { showToast("Error aagaya. Phir try karein.", true); } finally { hideLoader(); }
+        });
+
+        /* --- DASHBOARD SYNC --- */
+        onValue(ref(db, 'qamar_properties'), (snapshot) => {
+            const container = document.getElementById('buildings-container');
+            const tenantsContainer = document.getElementById('all-tenants-body');
+            container.innerHTML = ''; tenantsContainer.innerHTML = '';
+            
+            let tProps = 0, tTenants = 0, tPending = 0;
+            window.allBuildings = {};
+
+            if(!snapshot.exists()) {
+                container.innerHTML = '<p style="text-align:center; color:gray; font-size:1.5rem; width:100%; grid-column:1/-1;">Koi Property Nahi Hai. Nayi Property Add Karein.</p>';
+            } else {
+                snapshot.forEach(child => {
+                    tProps++; const id = child.key; const data = child.val();
+                    window.allBuildings[id] = data;
+
+                    let bTenants = 0, bPending = 0;
+                    if(data.tenants) {
+                        Object.keys(data.tenants).forEach(tId => {
+                            const t = data.tenants[tId];
+                            bTenants++; tTenants++;
+                            if(t.status === 'Pending') { bPending++; tPending++; }
+
+                            const isPaid = t.status === 'Paid';
+                            // MODIFIED ACTION BUTTON (Opens Mark Paid Modal)
+                            const actionBtn = isPaid 
+                                ? `<button class="status-btn paid" style="margin:0;" onclick="toggleStatusToPending('${id}', '${tId}')"><i class="fas fa-check-circle"></i> Paid (Click to Undo)</button>`
+                                : `<button class="status-btn pending" style="margin:0;" onclick="openMarkPaidModal('${id}', '${tId}', '${t.rollNumber || ''}', '${t.rent}')"><i class="fas fa-clock"></i> Mark Paid</button>`;
+
+                            tenantsContainer.innerHTML += `
+                                <div class="list-card">
+                                    <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                                        <h3 style="font-size:1.4rem; font-weight:900; color:black;">${data.title} - ${t.unit}</h3>
+                                        <span style="font-size:1.5rem; font-weight:900; color:black;">₹ ${t.rent}</span>
+                                    </div>
+                                    <p style="color:var(--text-dark); font-weight:900; font-size:1.1rem; margin-bottom:5px;"><i class="fas fa-user"></i> ${t.name} | <i class="fas fa-phone"></i> ${t.phone}</p>
+                                    <p style="color:var(--accent); font-weight:900; font-size:1.1rem; margin-bottom:15px;">Roll No: ${t.rollNumber || 'N/A'}</p>
+                                    ${actionBtn}
+                                </div>
+                            `;
+                        });
+                    }
+
+                    const cover = data.images && data.images.length > 0 ? data.images[0] : 'https://via.placeholder.com/600';
+                    let displayPrice = new Intl.NumberFormat('en-IN').format(data.price || 0);
+
+                    container.innerHTML += `
+                        <div class="prop-card" onclick="openBuildingDetail('${id}')">
+                            <img src="${cover}">
+                            <div class="prop-body">
+                                <h2>${data.title}</h2>
+                                <div class="price-tag">₹ ${displayPrice} <span style="font-size:1rem; color:var(--text-muted);">(${data.intent || 'Rent'})</span></div>
+                                <p><i class="fas fa-map-marker-alt"></i> ${data.address}</p>
+                                <div class="prop-tags">
+                                    <span class="tag"><i class="fas fa-tag"></i> ${data.category || 'N/A'}</span>
+                                </div>
+                                <div class="prop-footer">
+                                    <div style="color:var(--accent)"><i class="fas fa-users"></i> ${bTenants} Kirayedar</div>
+                                    <div style="color:${bPending > 0 ? 'var(--danger)' : 'var(--success)'}">${bPending > 0 ? `${bPending} Ka Rent Baaki` : 'Sab Clear Hai'}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('stat-props').innerText = tProps;
+            document.getElementById('stat-tenants').innerText = tTenants;
+            document.getElementById('stat-pending').innerText = tPending;
+            if(window.currentBuildingId) renderBuildingTables(window.currentBuildingId);
+        });
+
+        /* --- PROPERTY UPDATE --- */
+        window.openEditPropertyModal = () => {
+            const data = window.allBuildings[window.currentBuildingId];
+            document.getElementById('edit-prop-title').value = data.title;
+            document.getElementById('edit-prop-address').value = data.address;
+            document.getElementById('edit-prop-category').value = data.category || "All";
+            document.getElementById('edit-prop-intent').value = data.intent || "Rent";
+            document.getElementById('edit-prop-price').value = data.price || "";
+            document.getElementById('edit-prop-area').value = data.area !== "N/A" ? data.area : "";
+            document.getElementById('edit-prop-beds').value = data.beds;
+            document.getElementById('edit-prop-baths').value = data.baths;
+            window.clearPhotos(true);
+            openModal('modal-edit-property');
+        }
+
+        document.getElementById('form-edit-property').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = window.currentBuildingId;
+            const data = window.allBuildings[id];
+            
+            showLoader("Update Ho Raha Hai...");
+            try {
+                let finalImages = data.images; 
+                if(editSelectedFiles.length > 0) {
+                    finalImages = await uploadImagesToCloudinary(editSelectedFiles);
+                }
+                
+                await update(ref(db, `qamar_properties/${id}`), {
+                    title: document.getElementById('edit-prop-title').value,
+                    address: document.getElementById('edit-prop-address').value,
+                    category: document.getElementById('edit-prop-category').value,
+                    intent: document.getElementById('edit-prop-intent').value,
+                    price: document.getElementById('edit-prop-price').value,
+                    area: document.getElementById('edit-prop-area').value || "N/A",
+                    beds: document.getElementById('edit-prop-beds').value,
+                    baths: document.getElementById('edit-prop-baths').value,
+                    images: finalImages
+                });
+                showToast("Update Successful!");
+                closeModal('modal-edit-property');
+                openBuildingDetail(id); 
+            } catch(err) { showToast("Error aagaya", true); } finally { hideLoader(); }
+        });
+
+        window.deleteProperty = async () => {
+            if(confirm("Kya aap sach mein ise DELETE karna chahte hain? Sab delete ho jayega.")) {
+                await remove(ref(db, `qamar_properties/${window.currentBuildingId}`));
+                showToast("Property Delete Ho Gayi!");
+                document.getElementById('nav-home').click();
+            }
+        }
+
+        /* --- PROPERTY DETAIL VIEW --- */
+        window.openBuildingDetail = (id) => {
+            window.currentBuildingId = id;
+            const data = window.allBuildings[id];
+            
+            document.getElementById('detail-title').innerText = data.title;
+            let displayPrice = new Intl.NumberFormat('en-IN').format(data.price || 0);
+            document.getElementById('detail-price').innerHTML = `₹ ${displayPrice} <span style="font-size:1.2rem; color: gray;">(For ${data.intent || 'Rent'})</span>`;
+            document.getElementById('detail-address').innerHTML = `<i class="fas fa-map-marker-alt"></i> ${data.address}`;
+            
+            const gallery = document.getElementById('detail-gallery');
+            gallery.innerHTML = '';
+            if(data.images) {
+                data.images.forEach(url => gallery.innerHTML += `<img src="${url}">`);
+            }
+
+            document.getElementById('detail-tags').innerHTML = `
+                <span class="tag"><i class="fas fa-home"></i> ${data.category || 'N/A'}</span>
+                <span class="tag"><i class="fas fa-bed"></i> ${data.beds} Kamre</span>
+                <span class="tag"><i class="fas fa-bath"></i> ${data.baths} Washroom</span>
+                <span class="tag"><i class="fas fa-vector-square"></i> ${data.area} Sq Ft</span>
+            `;
+
+            renderBuildingTables(id);
+            switchNav('view-detail');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            window.scrollTo(0,0);
+        }
+
+        /* --- USER REQUESTS FETCH LOGIC --- */
+        onValue(ref(db, 'qamar_requests'), (snapshot) => {
+            const container = document.getElementById('requests-container');
+            container.innerHTML = ''; 
+            if(snapshot.exists()) {
+                snapshot.forEach(child => {
+                    const id = child.key; 
+                    const data = child.val(); 
+                    const isDone = data.status === 'Done';
+                    
+                    container.innerHTML += `
+                        <div class="list-card" style="border-left: 8px solid ${isDone ? 'var(--success)' : 'var(--warning)'}">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                                <h3 style="font-size:1.4rem; font-weight:900; color:black;">${data.name || data.userName || 'Unknown User'} - Room: ${data.roomNo || data.unit || 'N/A'}</h3>
+                                <span style="font-weight:900; font-size:1.1rem; color:${isDone ? 'var(--success)' : 'var(--warning)'}">${data.status || 'Pending'}</span>
+                            </div>
+                            <p style="color:black; font-weight:900; font-size:1.3rem; margin-bottom:5px;">Masla: ${data.issue || data.desc || data.message || 'Details nahi hain'}</p>
+                            <p style="font-weight:800; font-size:1.1rem; color:var(--text-muted);"><i class="fas fa-phone"></i> ${data.phone || 'No Phone'}</p>
+                            <p style="font-weight:800; font-size:0.9rem; color:var(--text-muted); margin-top:5px;"><i class="fas fa-clock"></i> Date: ${new Date(data.timestamp || Date.now()).toLocaleString()}</p>
+                            <div style="display:flex; gap:10px; margin-top:20px;">
+                                ${!isDone ? `<button class="btn btn-success" style="padding:15px; font-size:1.1rem;" onclick="updateRequestStatus('${id}', 'Done')"><i class="fas fa-check"></i> Kaam Ho Gaya</button>` : `<button class="btn btn-warning" style="padding:15px; font-size:1.1rem;" onclick="updateRequestStatus('${id}', 'Pending')"><i class="fas fa-times"></i> Wapas Pending Karein</button>`}
+                                <button class="btn btn-outline" style="padding:15px; border-color:var(--danger); color:var(--danger);" onclick="deleteData('qamar_requests', '${id}')"><i class="fas fa-trash"></i> Delete</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else { 
+                container.innerHTML = '<p style="text-align:center; color:black; font-weight:bold; font-size:1.5rem; grid-column:1/-1; padding: 40px;">Koi Nayi Request Nahi Hai.</p>'; 
+            }
+        });
+
+        window.updateRequestStatus = async(id, status) => { 
+            await update(ref(db, `qamar_requests/${id}`), { status }); 
+            showToast(`Request ${status} Ho Gayi!`); 
+        }
+
+        /* --- LEADS FETCH LOGIC --- */
+        onValue(ref(db, 'qamar_leads'), (snapshot) => {
+            const container = document.getElementById('leads-container');
+            container.innerHTML = ''; let leadCount = 0;
+            if(snapshot.exists()) {
+                snapshot.forEach(child => {
+                    leadCount++; const id = child.key; const data = child.val(); const isConn = data.status === 'Baat Ho Gayi';
+                    container.innerHTML += `
+                        <div class="list-card" style="border-left: 8px solid ${isConn ? 'var(--success)' : 'var(--danger)'}">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                                <h3 style="font-size:1.6rem; font-weight:900; color:black;">${data.name}</h3>
+                                <span style="font-weight:900; font-size:1.2rem; color:${isConn ? 'var(--success)' : 'var(--danger)'}">${data.status || 'Naya Message'}</span>
+                            </div>
+                            <p style="color:black; font-weight:900; font-size:1.3rem; margin-bottom:5px;"><i class="fas fa-phone"></i> ${data.phone}</p>
+                            <p style="font-weight:900; font-size:1.2rem; color:var(--text-muted);">Jo Property Chahiye: ${data.property}</p>
+                            <div style="display:flex; gap:10px; margin-top:20px;">
+                                ${!isConn ? `<button class="btn btn-primary" style="padding:15px; font-size:1.1rem;" onclick="updateLead('${id}', 'Baat Ho Gayi')">Baat Ho Gayi (Mark Done)</button>` : ''}
+                                <button class="btn btn-outline" style="padding:15px; border-color:var(--danger); color:var(--danger);" onclick="deleteData('qamar_leads', '${id}')"><i class="fas fa-trash"></i> Delete</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else { container.innerHTML = '<p style="text-align:center; color:black; font-weight:bold; font-size:1.5rem; grid-column:1/-1;">Koi Lead Nahi Hai.</p>'; }
+            document.getElementById('stat-leads').innerText = leadCount;
+        });
+
+        document.getElementById('form-lead').addEventListener('submit', async(e) => {
+            e.preventDefault();
+            await set(push(ref(db, 'qamar_leads')), {
+                name: document.getElementById('lead-name').value, phone: document.getElementById('lead-phone').value,
+                property: document.getElementById('lead-prop').value, status: document.getElementById('lead-status').value, timestamp: Date.now()
+            });
+            showToast("Lead Saved!"); document.getElementById('form-lead').reset(); closeModal('modal-lead');
+        });
+
+        window.renderBuildingTables = (id) => {
+            const data = window.allBuildings[id];
+            const tBody = document.getElementById('detail-tenants-body');
+            const mBody = document.getElementById('detail-maintenance-body');
+            tBody.innerHTML = ''; mBody.innerHTML = '';
+            
+            if(data.tenants) {
+                Object.keys(data.tenants).forEach(tId => {
+                    const t = data.tenants[tId]; 
+                    const isPaid = t.status === 'Paid';
+
+                    // MODIFIED ACTION BUTTON (Opens Mark Paid Modal)
+                    const actionBtn = isPaid 
+                        ? `<button class="status-btn paid" style="margin:0;" onclick="toggleStatusToPending('${id}', '${tId}')"><i class="fas fa-check-circle"></i> Paid (Click to Undo)</button>`
+                        : `<button class="status-btn pending" style="margin:0;" onclick="openMarkPaidModal('${id}', '${tId}', '${t.rollNumber || ''}', '${t.rent}')"><i class="fas fa-clock"></i> Mark Paid</button>`;
+
+                    tBody.innerHTML += `
+                        <div class="list-card">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                                <h3 style="font-size:1.4rem; font-weight:900; color:black;">Room: ${t.unit}</h3>
+                                <span style="font-size:1.5rem; font-weight:900; color:black;">₹ ${t.rent}</span>
+                            </div>
+                            <p style="color:black; font-weight:900; font-size:1.1rem;"><i class="fas fa-user"></i> ${t.name} | ${t.phone}</p>
+                            <p style="color:var(--accent); font-weight:900; font-size:1.1rem; margin-top:5px;">Roll No: ${t.rollNumber || 'N/A'}</p>
+                            <p style="color:var(--danger); font-weight:900; font-size:1.1rem; margin-top:5px;">Tareekh: ${t.dueDate}</p>
+                            <div style="display:flex; gap:10px; margin-top:20px;">
+                                ${actionBtn}
+                                <button class="btn btn-outline" style="width:60px; padding:0; border-color:var(--danger); color:var(--danger);" onclick="deleteData('qamar_properties/${id}/tenants', '${tId}')"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>`;
+                });
+            } else { tBody.innerHTML = '<p style="color:gray; font-weight:bold; font-size:1.2rem;">Koi Kirayedar Nahi Hai.</p>'; }
+
+            if(data.maintenance) {
+                Object.keys(data.maintenance).forEach(mId => {
+                    const m = data.maintenance[mId];
+                    mBody.innerHTML += `
+                        <div class="list-card">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                                <h3 style="font-size:1.3rem; font-weight:900; color:black;">${m.desc}</h3>
+                                <span style="font-size:1.4rem; font-weight:900; color:var(--danger);">₹ ${m.amount}</span>
+                            </div>
+                            <p style="color:var(--text-muted); font-weight:900;"><i class="fas fa-calendar"></i> ${m.date}</p>
+                            <button class="btn btn-outline" style="margin-top:15px; padding:12px; border-color:var(--danger); color:var(--danger);" onclick="deleteData('qamar_properties/${id}/maintenance', '${mId}')"><i class="fas fa-trash"></i> Delete Karein</button>
+                        </div>`;
+                });
+            } else { mBody.innerHTML = '<p style="color:gray; font-weight:bold; font-size:1.2rem;">Koi Kharcha Nahi Hua.</p>'; }
+        }
+
+        // ==========================================
+        // NEW ADDITIONS: ROLL NO, MARK PAID, HISTORY
+        // ==========================================
+
+        // Modified Add Tenant form to include Roll Number
+        document.getElementById('form-tenant').addEventListener('submit', async (e) => {
+            e.preventDefault(); 
+            await set(push(ref(db, `qamar_properties/${window.currentBuildingId}/tenants`)), { 
+                rollNumber: document.getElementById('ten-roll').value, // NEW ADDED
+                unit: document.getElementById('ten-unit').value, 
+                name: document.getElementById('ten-name').value, 
+                phone: document.getElementById('ten-phone').value, 
+                rent: document.getElementById('ten-rent').value, 
+                dueDate: document.getElementById('ten-due').value, 
+                status: 'Pending', 
+                timestamp: Date.now() 
+            }); 
+            showToast("Tenant Added Successfully!"); 
+            document.getElementById('form-tenant').reset(); 
+            closeModal('modal-tenant');
+        });
+
+        // Open Payment Modal
+        window.openMarkPaidModal = (bId, tId, rollNumber, rentAmount) => {
+            document.getElementById('pay-bid').value = bId;
+            document.getElementById('pay-tid').value = tId;
+            document.getElementById('pay-roll').value = rollNumber;
+            document.getElementById('pay-amount').value = rentAmount;
+            
+            // Auto-fill today's date
+            document.getElementById('pay-date').value = new Date().toISOString().split('T')[0];
+            
+            openModal('modal-mark-paid');
+        }
+
+        // MODIFIED: Save Payment, UPDATE ROLL NUMBER IN DB, and push history to User Panel DB
+        document.getElementById('form-mark-paid').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const bId = document.getElementById('pay-bid').value;
+            const tId = document.getElementById('pay-tid').value;
+            const rollNumber = document.getElementById('pay-roll').value;
+            const amount = document.getElementById('pay-amount').value;
+            const date = document.getElementById('pay-date').value;
+            const mode = document.getElementById('pay-mode').value;
+
+            showLoader("Saving Payment...");
+            try {
+                // 1. Change Status to Paid AND UPDATE ROLL NUMBER IN TENANT PROFILE
+                await update(ref(db, `qamar_properties/${bId}/tenants/${tId}`), { 
+                    status: 'Paid',
+                    rollNumber: rollNumber // ADDED: Ye roll number update/save karega permanent
+                });
+
+                // 2. Push History if Roll Number exists
+                if(rollNumber && rollNumber.trim() !== '') {
+                    // Convert date to readable format DD/MM/YYYY
+                    const dateObj = new Date(date);
+                    const formattedDate = dateObj.getDate().toString().padStart(2,'0') + '/' + (dateObj.getMonth()+1).toString().padStart(2,'0') + '/' + dateObj.getFullYear();
+                    
+                    await set(push(ref(db, `qamar_tenant_data/${rollNumber}/history`)), {
+                        date: formattedDate,
+                        amount: amount,
+                        mode: mode,
+                        timestamp: Date.now()
+                    });
+                }
+                
+                showToast("Payment Saved & Synced!");
+                closeModal('modal-mark-paid');
+                document.getElementById('form-mark-paid').reset();
+            } catch(error) {
+                showToast("Error updating payment", true);
+            } finally {
+                hideLoader();
+            }
+        });
+
+        // Change Status Back to Pending
+        window.toggleStatusToPending = async (bId, tId) => {
+            if(confirm("Change status back to Pending? (This will NOT delete payment history)")) {
+                await update(ref(db, `qamar_properties/${bId}/tenants/${tId}`), { status: 'Pending' });
+                showToast("Status changed to Pending");
+            }
+        }
+
+        document.getElementById('form-maintenance').addEventListener('submit', async (e) => {
+            e.preventDefault(); await set(push(ref(db, `qamar_properties/${window.currentBuildingId}/maintenance`)), { desc: document.getElementById('maint-desc').value, amount: document.getElementById('maint-amount').value, date: new Date().toLocaleDateString('en-GB'), timestamp: Date.now() }); showToast("Kharcha Added!"); document.getElementById('form-maintenance').reset(); closeModal('modal-maintenance');
+        });
+
+        window.updateLead = async(id, status) => { await update(ref(db, `qamar_leads/${id}`), { status }); showToast("Update Ho Gaya!"); }
+        window.deleteData = async (path, id) => { if(confirm('Kya aap ise sach mein delete karna chahte hain?')) { await remove(ref(db, `${path}/${id}`)); showToast("Delete Ho Gaya!"); } }
+    </script>
+
+    <!-- UI LOGIC -->
+    <script>
+        function switchNav(viewId, navEl = null) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            window.scrollTo(0,0);
+            if(navEl) { document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); navEl.classList.add('active'); }
+            if(['view-home', 'view-orders', 'view-leads', 'view-requests'].includes(viewId)) window.currentBuildingId = null;
+        }
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    </script>
+</body>
+</html>
